@@ -27,6 +27,7 @@ const server = createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return void res.writeHead(204).end();
+  if (req.method === 'GET') return void res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"ok":true,"data":{"service":"EPTS mock API"}}');
   if (req.method !== 'POST') return void res.writeHead(405).end();
 
   let body = '';
