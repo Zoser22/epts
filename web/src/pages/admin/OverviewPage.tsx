@@ -91,7 +91,7 @@ export function OverviewPage() {
           <CardHeader>
             <div>
               <CardTitle>Team trend</CardTitle>
-              <CardDescription>Average achievement of submitted reports, 6 months</CardDescription>
+              <CardDescription>Average achievement of submitted reports, 6 months · dashed line is the 100% target</CardDescription>
             </div>
           </CardHeader>
           <CardContent className="pt-2">
@@ -111,7 +111,7 @@ export function OverviewPage() {
           </CardHeader>
           <CardContent className="pt-2">
             {o ? (
-              <KpiBarChart height={220} data={o.kpi_averages.map((k) => ({ name: k.kpi_name, achievement: k.average_achievement, actual: k.total_actual, target: k.target }))} />
+              <KpiBarChart data={o.kpi_averages.map((k) => ({ name: k.kpi_name, achievement: k.average_achievement, actual: k.total_actual, target: k.target }))} />
             ) : (
               <Skeleton className="h-[220px]" />
             )}

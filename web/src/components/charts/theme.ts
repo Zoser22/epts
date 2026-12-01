@@ -8,3 +8,9 @@ export function pctDomain(values: (number | null | undefined)[]): [number, numbe
   const max = Math.max(100, ...values.filter((v): v is number => typeof v === 'number'))
   return [0, Math.ceil((max + 10) / 20) * 20]
 }
+
+/** Even, readable ticks for a percentage axis from pctDomain. */
+export function pctTicks(domain: [number, number]): number[] {
+  const step = domain[1] <= 160 ? 20 : domain[1] <= 400 ? 50 : 100
+  return Array.from({ length: Math.floor(domain[1] / step) + 1 }, (_, i) => i * step)
+}

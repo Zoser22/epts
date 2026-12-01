@@ -124,7 +124,7 @@ export function SubmitPage() {
                     <span className="font-semibold text-slate-900 tabular" data-testid={`preview-${k.kpi_id}`}>
                       {pct(k.achievement)}
                     </span>
-                    <StatusBadge status={k.status} />
+                    {k.achievement !== null && <StatusBadge status={k.status} />}
                   </div>
                   <ProgressBar className="mt-2" value={k.achievement} status={k.status} label={`${k.kpi_name} preview`} />
                 </div>
@@ -143,7 +143,7 @@ export function SubmitPage() {
                 <span className="text-lg font-semibold text-slate-900 tabular" data-testid="preview-overall">
                   {pct(preview.overall)}
                 </span>
-                <StatusBadge status={preview.status} className="hidden sm:inline-flex" />
+                {preview.overall !== null && <StatusBadge status={preview.status} className="hidden sm:inline-flex" />}
               </div>
               <Button type="submit" disabled={!report.editable || saving}>
                 {saving ? 'Saving…' : report.submitted ? 'Save changes' : 'Submit'}

@@ -1,7 +1,7 @@
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { num, pct } from '@/lib/format'
 import { TooltipBox } from './ChartTooltip'
-import { AXIS, GRID, NAVY, pctDomain } from './theme'
+import { AXIS, GRID, NAVY, pctDomain, pctTicks } from './theme'
 
 export interface KpiBarDatum {
   name: string
@@ -12,17 +12,19 @@ export interface KpiBarDatum {
 
 /**
  * KPIs have different units and targets, so they are compared on achievement %, with
- * actual and target in the tooltip. The dashed line is the 100% target.
+ * actual and target in the tooltip. Horizontal bars keep long KPI names readable on phones.
+ * The dashed line is the 100% target.
  */
-export function KpiBarChart({ data, height = 240 }: { data: KpiBarDatum[]; height?: number }) {
+export function KpiBarChart({ data }: { data: KpiBarDatum[] }) {
+  const height = 48 + data.length * 44
   return (
     <div style={{ height }} role="img" aria-label={`Achievement by KPI: ${data.map((d) => `${d.name} ${pct(d.achievement)}`).join(', ')}`}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }} barCategoryGap="30%">
-          <CartesianGrid vertical={false} stroke={GRID} />
-          <XAxis dataKey="name" {...AXIS} interval={0} tickFormatter={(v: string) => (v.length > 14 ? `${v.slice(0, 13)}…` : v)} />
-          <YAxis {...AXIS} axisLine={false} domain={pctDomain(data.map((d) => d.achievement))} tickFormatter={(v) => `${v}%`} width={52} />
-          <ReferenceLine y={100} stroke="#94a3b8" strokeDasharray="4 4" />
+        <BarChart data={data} layout="vertical" margin={{ top: 4, right: 16, bottom: 0, left: 0 }} barCategoryGap="28%">
+          <CartesianGrid horizontal={false} stroke={GRID} />
+          <XAxis type="number" {...AXIS} domain={pctDomain(data.map((d) => d.achievement))} ticks={pctTicks(pctDomain(data.map((d) => d.achievement)))} tickFormatter={(v) => `${v}%`} />
+          <YAxis type="category" dataKey="name" {...AXIS} axisLine={false} width={124} tickFormatter={(v: string) => (v.length > 18 ? `${v.slice(0, 17)}…` : v)} />
+          <ReferenceLine x={100} stroke="#94a3b8" strokeDasharray="4 4" />
           <Tooltip
             cursor={{ fill: '#f1f5f9' }}
             content={({ active, payload }) => {
@@ -40,7 +42,7 @@ export function KpiBarChart({ data, height = 240 }: { data: KpiBarDatum[]; heigh
               )
             }}
           />
-          <Bar dataKey="achievement" fill={NAVY} radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={false} />
+          <Bar dataKey="achievement" fill={NAVY} radius={[0, 4, 4, 0]} maxBarSize={22} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -1,4 +1,5 @@
 import { LogOut, type LucideIcon } from 'lucide-react'
+import { Suspense } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '@/auth/AuthProvider'
 import { cn } from '@/lib/utils'
@@ -68,7 +69,9 @@ export function AppShell({ nav }: { nav: NavItem[] }) {
       </header>
 
       <main className="mx-auto max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 md:pb-10 md:pt-8 lg:px-8">
-        <Outlet />
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-slate-200/70" aria-label="Loading" />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       {/* Mobile bottom navigation */}

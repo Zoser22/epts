@@ -1,7 +1,7 @@
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { pct } from '@/lib/format'
 import { TooltipBox } from './ChartTooltip'
-import { AXIS, GRID, NAVY, pctDomain } from './theme'
+import { AXIS, GRID, NAVY, pctDomain, pctTicks } from './theme'
 
 export interface TrendDatum {
   label: string
@@ -17,8 +17,8 @@ export function TrendChart({ data, height = 220, name = 'Overall achievement' }:
         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="label" {...AXIS} />
-          <YAxis {...AXIS} axisLine={false} domain={pctDomain(data.map((d) => d.value))} tickFormatter={(v) => `${v}%`} width={52} />
-          <ReferenceLine y={100} stroke="#94a3b8" strokeDasharray="4 4" label={{ value: 'Target', position: 'insideTopRight', fill: '#64748b', fontSize: 11 }} />
+          <YAxis {...AXIS} axisLine={false} domain={pctDomain(data.map((d) => d.value))} ticks={pctTicks(pctDomain(data.map((d) => d.value)))} tickFormatter={(v) => `${v}%`} width={52} />
+          <ReferenceLine y={100} stroke="#94a3b8" strokeDasharray="4 4" />
           <Tooltip
             cursor={{ stroke: '#cbd5e1' }}
             content={({ active, payload }) =>

@@ -43,7 +43,7 @@ export function ReportView({ report, previous, trend, emptyText }: { report: Mon
             <CardHeader>
               <div>
                 <CardTitle>Monthly progress</CardTitle>
-                <CardDescription>Overall achievement, last {trend.length} months</CardDescription>
+                <CardDescription>Overall achievement, last {trend.length} months · dashed line is the 100% target</CardDescription>
               </div>
             </CardHeader>
             <CardContent className="pt-2">

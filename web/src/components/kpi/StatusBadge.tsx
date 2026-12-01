@@ -9,7 +9,7 @@ const ICON = { ACHIEVED: CheckCircle2, ON_TRACK: TrendingUp, BELOW_TARGET: Minus
 export function StatusBadge({ status, className }: { status: PerformanceStatus; className?: string }) {
   const Icon = ICON[status]
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset', STATUS[status].badge, className)}>
+    <span className={cn('inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset', STATUS[status].badge, className)}>
       <Icon className="size-3" aria-hidden />
       {STATUS[status].label}
     </span>

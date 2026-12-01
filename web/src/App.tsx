@@ -1,19 +1,22 @@
 import { BarChart3, CalendarCog, GitCompareArrows, History, LayoutDashboard, Send, Target, Users } from 'lucide-react'
+import { lazy } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
 import { homeFor, RequireRole } from '@/auth/RequireRole'
 import { AppShell, type NavItem } from '@/components/layout/AppShell'
 import { FullPageLoader } from '@/components/layout/FullPageLoader'
-import { ComparePage } from '@/pages/admin/ComparePage'
-import { EmployeeDetailPage } from '@/pages/admin/EmployeeDetailPage'
-import { EmployeesPage } from '@/pages/admin/EmployeesPage'
-import { KpisPage } from '@/pages/admin/KpisPage'
-import { OverviewPage } from '@/pages/admin/OverviewPage'
-import { PeriodPage } from '@/pages/admin/PeriodPage'
-import { DashboardPage } from '@/pages/employee/DashboardPage'
-import { HistoryPage } from '@/pages/employee/HistoryPage'
-import { SubmitPage } from '@/pages/employee/SubmitPage'
 import { LoginPage } from '@/pages/LoginPage'
+
+// Each role's screens load on demand, so employees never download the admin screens.
+const ComparePage = lazy(() => import('@/pages/admin/ComparePage').then((m) => ({ default: m.ComparePage })))
+const EmployeeDetailPage = lazy(() => import('@/pages/admin/EmployeeDetailPage').then((m) => ({ default: m.EmployeeDetailPage })))
+const EmployeesPage = lazy(() => import('@/pages/admin/EmployeesPage').then((m) => ({ default: m.EmployeesPage })))
+const KpisPage = lazy(() => import('@/pages/admin/KpisPage').then((m) => ({ default: m.KpisPage })))
+const OverviewPage = lazy(() => import('@/pages/admin/OverviewPage').then((m) => ({ default: m.OverviewPage })))
+const PeriodPage = lazy(() => import('@/pages/admin/PeriodPage').then((m) => ({ default: m.PeriodPage })))
+const DashboardPage = lazy(() => import('@/pages/employee/DashboardPage').then((m) => ({ default: m.DashboardPage })))
+const HistoryPage = lazy(() => import('@/pages/employee/HistoryPage').then((m) => ({ default: m.HistoryPage })))
+const SubmitPage = lazy(() => import('@/pages/employee/SubmitPage').then((m) => ({ default: m.SubmitPage })))
 
 const employeeNav: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },

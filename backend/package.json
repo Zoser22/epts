@@ -8,7 +8,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p .",
     "mock": "tsx mock/server.ts",
-    "push": "npm run build && clasp push"
+    "push": "npm run build && npx @google/clasp push"
   },
   "devDependencies": {
     "@types/google-apps-script": "^2.0.18",

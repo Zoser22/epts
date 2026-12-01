@@ -32,7 +32,7 @@ export function KpiCard({ kpi, previous }: { kpi: KpiResult; previous?: KpiResul
       </div>
       <ProgressBar className="mt-4" value={kpi.achievement} status={kpi.status} label={`${kpi.kpi_name} achievement`} />
       <div className="mt-3 flex items-center justify-between gap-2">
-        <p className="text-xs text-slate-500 tabular">
+        <p className="min-w-0 truncate text-xs text-slate-500 tabular">
           Actual <span className="font-medium text-slate-800" data-testid="kpi-actual">{num(kpi.actual)}</span> of {num(kpi.target)}
         </p>
         <StatusBadge status={kpi.status} />
