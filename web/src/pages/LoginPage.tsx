@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { ShieldCheck, UserRound } from 'lucide-react'
-import { ApiError } from '@/api/client'
+import { ApiError, IS_DEMO } from '@/api/client'
 import { useAuth } from '@/auth/AuthProvider'
 import { homeFor } from '@/auth/RequireRole'
 import { Logo } from '@/components/layout/Logo'
@@ -87,6 +87,33 @@ export function LoginPage() {
             </Button>
           </form>
         </div>
+        {IS_DEMO && (
+          <div className="mt-4 rounded-xl border border-navy-100 bg-navy-50 p-4 text-sm text-navy-800" data-testid="demo-accounts">
+            <p className="font-semibold">Demo mode: sample data, example KPIs</p>
+            <p className="mt-1 text-xs text-navy-700">Nothing is saved; reloading the page resets everything. Click an account to fill it in.</p>
+            <div className="mt-3 grid gap-2">
+              {[
+                { label: 'Admin', sub: 'admin', mode: 'admin' as const, id: 'admin', secret: 'EptsDemo!2026' },
+                { label: 'Employee · Sara Ali', sub: 'EMP-001 · not yet submitted', mode: 'employee' as const, id: 'EMP-001', secret: 'K7MQ-4TRX' },
+                { label: 'Employee · Omar Hassan', sub: 'EMP-002 · already submitted', mode: 'employee' as const, id: 'EMP-002', secret: 'P3VW-8NHC' },
+              ].map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  className="flex items-center justify-between rounded-lg border border-navy-100 bg-white px-3 py-2 text-left hover:border-navy-300"
+                  onClick={() => {
+                    switchMode(a.mode)
+                    setId(a.id)
+                    setSecret(a.secret)
+                  }}
+                >
+                  <span className="font-medium text-slate-900">{a.label}</span>
+                  <span className="text-xs text-slate-500">{a.sub}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <p className="mt-6 text-center text-xs text-slate-400">Lost your access code? Ask your administrator to reset it.</p>
       </div>
     </div>

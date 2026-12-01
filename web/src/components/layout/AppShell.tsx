@@ -1,6 +1,7 @@
 import { LogOut, type LucideIcon } from 'lucide-react'
 import { Suspense } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
+import { IS_DEMO } from '@/api/client'
 import { useAuth } from '@/auth/AuthProvider'
 import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
@@ -68,6 +69,11 @@ export function AppShell({ nav }: { nav: NavItem[] }) {
         </div>
       </header>
 
+      {IS_DEMO && (
+        <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-800">
+          Demo with sample data and example KPIs. Changes are not saved and reset when you reload.
+        </div>
+      )}
       <main className="mx-auto max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 md:pb-10 md:pt-8 lg:px-8">
         <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-slate-200/70" aria-label="Loading" />}>
           <Outlet />

@@ -18,6 +18,10 @@ export const DEMO = {
   current: { month: 12, year: 2026 },
 } as const;
 
+/**
+ * PLACEHOLDER KPIs for the demo and tests only. The real KPIs are not in code: the admin
+ * enters them on the KPIs screen after deployment, and they are stored in the KPIs sheet.
+ */
 export const DEMO_KPIS: Kpi[] = [
   { kpi_id: 'K01', kpi_name: 'Doctors Visited', description: 'Unique doctors visited this month', target: 250, active_status: 'ACTIVE', sort_order: 1 },
   { kpi_id: 'K02', kpi_name: 'Pharmacies Visited', description: 'Pharmacies visited this month', target: 100, active_status: 'ACTIVE', sort_order: 2 },

@@ -15,7 +15,7 @@
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
-    "paths": { "@/*": ["./src/*"], "@core/*": ["../backend/src/core/*"] },
+    "paths": { "@/*": ["./src/*"], "@core/*": ["../backend/src/core/*"], "@backend/*": ["../backend/*"] },
 
     /* Linting */
     "noUnusedLocals": true,
@@ -23,5 +23,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "../backend/src/core"]
+  "include": ["src", "../backend/src/core", "../backend/src/infra/memoryStore.ts", "../backend/mock/seed.ts"]
 }

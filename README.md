@@ -55,6 +55,22 @@ Demo accounts (mock API only, they never exist in a real deployment):
 
 The mock starts in December 2026 with six months of history. Restarting it restores the demo data.
 
+## The KPIs are placeholders
+
+*Doctors Visited, Pharmacies Visited, New Accounts* and *Follow-up Visits* are **examples**. They exist only in the demo and the mock API (`backend/mock/seed.ts`). The real app starts with an empty KPI list, and nothing in the code depends on these names or on there being four KPIs.
+
+When the real KPIs are agreed:
+
+1. Sign in as admin and open **KPIs**.
+2. Click **Add KPI** for each one: name, short description (shown to employees on the form), monthly target, and display order.
+3. That's it. Every employee sees the new KPIs on their next visit. To retire a KPI later, set it to **Inactive**: it disappears from new reports and stays in history.
+
+To change the examples in the demo, edit `DEMO_KPIS` in `backend/mock/seed.ts` and run `npm run build:demo`.
+
+## Shareable demo
+
+`npm run build:demo` produces `web/dist-demo/index.html`: one self-contained file that runs the real rules in the browser on sample data, with no server or Google account. Open it directly or host it anywhere. Data resets on reload, and exports are turned off.
+
 ## Tests
 
 ```bash

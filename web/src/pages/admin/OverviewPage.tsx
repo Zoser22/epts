@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CheckCircle2, ChevronRight, CircleDashed, Download, FileSpreadsheet, Gauge, Search, Users } from 'lucide-react'
 import type { MonthRef } from '@core/types'
-import { api } from '@/api/client'
+import { api, IS_DEMO } from '@/api/client'
 import { KpiBarChart } from '@/components/charts/KpiBarChart'
 import { TrendChart } from '@/components/charts/TrendChart'
 import { StatCard } from '@/components/kpi/StatCard'
@@ -58,10 +58,10 @@ export function OverviewPage() {
         actions={
           <>
             <MonthSelect value={month} onChange={setMonth} end={current} testId="overview-month" />
-            <Button variant="outline" onClick={() => doExport('csv')} disabled={!!exporting}>
+            <Button variant="outline" onClick={() => doExport('csv')} disabled={!!exporting || IS_DEMO} title={IS_DEMO ? 'Export works in the deployed app' : undefined}>
               <Download aria-hidden /> {exporting === 'csv' ? 'Exporting…' : 'CSV'}
             </Button>
-            <Button variant="outline" onClick={() => doExport('xlsx')} disabled={!!exporting}>
+            <Button variant="outline" onClick={() => doExport('xlsx')} disabled={!!exporting || IS_DEMO} title={IS_DEMO ? 'Export works in the deployed app' : undefined}>
               <FileSpreadsheet aria-hidden /> {exporting === 'xlsx' ? 'Exporting…' : 'Excel'}
             </Button>
           </>

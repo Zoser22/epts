@@ -1,6 +1,7 @@
 import { BarChart3, CalendarCog, GitCompareArrows, History, LayoutDashboard, Send, Target, Users } from 'lucide-react'
 import { lazy } from 'react'
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
+import { createBrowserRouter, createHashRouter, Navigate, RouterProvider } from 'react-router'
+import { IS_DEMO } from '@/api/client'
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
 import { homeFor, RequireRole } from '@/auth/RequireRole'
 import { AppShell, type NavItem } from '@/components/layout/AppShell'
@@ -38,7 +39,8 @@ function Home() {
   return <Navigate to={session ? homeFor(session.role) : '/login'} replace />
 }
 
-const router = createBrowserRouter([
+// The demo is a single file, so it routes with the URL hash.
+const router = (IS_DEMO ? createHashRouter : createBrowserRouter)([
   { path: '/login', element: <LoginPage /> },
   { path: '/', element: <Home /> },
   {

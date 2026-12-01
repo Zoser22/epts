@@ -61,7 +61,10 @@ export class MemoryStore implements Store {
 /** Cache with TTLs, driven by an injectable clock. */
 export class MemoryCache implements Cache {
   private m = new Map<string, { v: string; exp: number }>();
-  constructor(private clock: () => number) {}
+  private clock: () => number;
+  constructor(clock: () => number) {
+    this.clock = clock;
+  }
   get(k: string) {
     const e = this.m.get(k);
     if (!e) return null;

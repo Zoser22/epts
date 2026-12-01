@@ -11,6 +11,7 @@
     "test:e2e": "playwright test",
     "test:live": "playwright test --project=live",
     "build": "npm --prefix backend run build && npm --prefix web run build",
+    "build:demo": "cd web && npx vite build --mode demo",
     "typecheck": "npm --prefix backend run typecheck && cd web && npx tsc -b"
   },
   "devDependencies": {
