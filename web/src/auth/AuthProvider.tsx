@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, SIGNED_OUT_EVENT, tokenStore } from '@/api/client'
+import { api, ApiError, SIGNED_OUT_EVENT, tokenStore } from '@/api/client'
 import type { ApiActions, SessionInfo } from '@core/types'
 
 interface AuthState {
@@ -12,9 +12,33 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null)
 
+// The session summary is kept for the tab so a reload shows the page at once; the server still checks the token on every request.
+const SESSION_KEY = 'epts.session'
+const readSaved = (): SessionInfo | null => {
+  try {
+    const raw = tokenStore.get() ? sessionStorage.getItem(SESSION_KEY) : null
+    return raw ? (JSON.parse(raw) as SessionInfo) : null
+  } catch {
+    return null
+  }
+}
+const saveSession = (s: SessionInfo | null) => {
+  try {
+    if (s) sessionStorage.setItem(SESSION_KEY, JSON.stringify(s))
+    else sessionStorage.removeItem(SESSION_KEY)
+  } catch {
+    /* optional */
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<SessionInfo | null>(null)
-  const [ready, setReady] = useState(false)
+  const saved = useState(readSaved)[0]
+  const [session, setSessionState] = useState<SessionInfo | null>(saved)
+  const [ready, setReady] = useState(saved !== null)
+  const setSession = useCallback((s: SessionInfo | null) => {
+    saveSession(s)
+    setSessionState(s)
+  }, [])
 
   const refresh = useCallback(async () => {
     if (!tokenStore.get()) {
@@ -23,10 +47,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     try {
       setSession(await api('getSession'))
-    } catch {
-      setSession(null)
+    } catch (e) {
+      // A dropped connection must not sign anyone out; only the server saying "not signed in" does.
+      if (!(e instanceof ApiError) || e.code === 'UNAUTHENTICATED') setSession(null)
     }
-  }, [])
+  }, [setSession])
 
   useEffect(() => {
     refresh().finally(() => setReady(true))
