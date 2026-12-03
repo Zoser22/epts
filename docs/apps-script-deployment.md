@@ -50,15 +50,15 @@ npm run push                          # builds and uploads dist/
 2. Google asks you to authorise access to your spreadsheets. Review and allow it. (If you see "Google hasn't verified this app", click **Advanced → Go to EPTS API**. It is your own script.)
 3. The log should say "Spreadsheet ready". The spreadsheet now has Employees, KPIs, Performance and Settings with headers, a Settings row set to this month and OPEN, and a secret `PEPPER` script property.
 
-**Never change or delete `PEPPER`.** Every stored code depends on it; changing it means re-issuing all codes and the admin password.
+**Never change or delete `PEPPER`.** Every stored code depends on it; changing it means re-issuing all codes and all passwords.
 
-## 6. Create the admin account
+## 6. Create the people
 
-1. Add two script properties: `ADMIN_USERNAME` (for example `admin`) and `ADMIN_PASSWORD` (at least 10 characters, ideally a long passphrase).
-2. Run the function **setupAdmin**.
-3. It stores a hash as `ADMIN_PASSWORD_HASH` and deletes `ADMIN_PASSWORD`. Check that `ADMIN_PASSWORD` is gone from the list.
+Passwords are the person's ID plus 3 unique digits (for example `EMP-261`). The digits are **not** in the code or the repository.
 
-To change the password later, add `ADMIN_PASSWORD` again and re-run `setupAdmin`.
+1. Add the script property `INITIAL_CODES` with JSON like `{"EMP-001":"261","EMP-002":"418","DM-01":"992"}`: one different 3-digit number for each person in `config/roster.ts` (14 employees, 3 DMs, 3 managers).
+2. Run **setupUsers**. It hashes each password, fills the Teams and Users sheets and **deletes** `INITIAL_CODES`. Check that the property is gone.
+3. Give each person their password privately. Later, a Manager can reset any password from the site (People > key icon), which shows a new one once.
 
 ## 7. Deploy the web app
 
@@ -72,13 +72,13 @@ Check it: opening the URL in a browser should show `{"ok":true,"data":{"service"
 
 ## 8. Run the live security tests (test deployment)
 
-1. Sign in to the app (step 9) as admin, add at least one KPI, and make sure the period is open.
+1. Sign in to the app as a Manager.
 2. Run:
 
 ```bash
 npx playwright install chromium
 E2E_API_URL='https://script.google.com/macros/s/…/exec' \
-E2E_ADMIN_USER='admin' E2E_ADMIN_PASS='your-admin-password' \
+E2E_MANAGER_ID='MGR-01' E2E_MANAGER_PASS='...' E2E_EMPLOYEE_ID='EMP-001' E2E_EMPLOYEE_PASS='...' \
 npm run test:live
 ```
 
@@ -95,7 +95,7 @@ Upload `web/dist/` to your static host and set it to serve `index.html` for all 
 
 ## 10. First-time setup in the app
 
-1. Sign in with the admin account.
+1. Sign in as a Manager.
 2. **KPIs:** add your KPIs and monthly targets.
 3. **Employees:** add each employee. A code like `K7MQ-4TRX` appears once; give it to the employee privately. If it's lost, use **Reset access code**.
 4. **Period:** confirm the current month is open. At month end, use **Close and start next month**.
@@ -110,7 +110,7 @@ Upload `web/dist/` to your static host and set it to serve `index.html` for all 
 | Symptom | Cause and fix |
 | --- | --- |
 | "The server is not configured yet" | `SPREADSHEET_ID` missing or wrong, or `setupSpreadsheet` not run |
-| Admin login always fails | `setupAdmin` not run, or `ADMIN_USERNAME` differs |
+| Nobody can sign in | `setupUsers` not run, or `INITIAL_CODES` had different digits |
 | "Cannot reach the server" in the app | Wrong `VITE_API_URL`, or the deployment access is not "Anyone" |
 | Changes to the script have no effect | You saved but didn't publish a **new version** of the deployment |
 | Login takes 2 to 3 seconds | Expected: hashing is deliberately slow. Lower `GAS_HASH_ITERATIONS` only if it's a real problem |

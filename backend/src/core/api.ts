@@ -169,7 +169,7 @@ function activeManagers(d: Data) {
 const actions: Record<ActionName, Def> = {
   login: {
     access: 'public',
-    run: (ctx) => {
+    run: () => {
       throw new Error('handled in handleRequest');
     },
   },

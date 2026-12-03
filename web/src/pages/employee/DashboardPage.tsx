@@ -1,56 +1,46 @@
-import { Link, useLocation } from 'react-router'
-import { PencilLine, Send } from 'lucide-react'
+import { Link } from 'react-router'
+import { Send } from 'lucide-react'
+import { useState } from 'react'
 import { useAuth } from '@/auth/AuthProvider'
-import { ReportSkeleton, ReportView } from '@/components/kpi/ReportView'
-import { Button } from '@/components/ui/button'
-import { Alert, PageHeader } from '@/components/ui/misc'
 import { useApi } from '@/hooks/useApi'
-import { monthLabel } from '@/lib/format'
+import { PeriodSelect } from '@/components/PeriodSelect'
+import { PersonReport } from '@/components/kpi/PersonReport'
+import { Button } from '@/components/ui/button'
+import { Alert, ErrorBox, PageHeader, Skeleton } from '@/components/ui/misc'
 
 export function DashboardPage() {
   const { session } = useAuth()
-  const { data, error, loading } = useApi('getMyDashboard', {})
-  const saved = (useLocation().state as { saved?: boolean } | null)?.saved
-  const period = data?.period ?? session?.period
-  const month = period ? monthLabel({ month: period.current_reporting_month, year: period.current_reporting_year }) : ''
-  const open = period?.reporting_period_status === 'OPEN'
+  const [period, setPeriod] = useState<string | undefined>()
+  const { data, error, loading, reload } = useApi('getPerson', { periodId: period }, [period])
+  const periodId = period ?? data?.view.period_id ?? session?.current_period.period_id ?? ''
 
   return (
     <>
       <PageHeader
-        title={`Welcome, ${session?.name.split(' ')[0] ?? ''}`}
-        description={
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span data-testid="employee-id">{session?.employee_id}</span>
-            <span aria-hidden>·</span>
-            <span data-testid="current-month">{month}</span>
-            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${open ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-600'}`}>{open ? 'Period open' : 'Period closed'}</span>
-          </span>
-        }
-        actions={
-          open && (
-            <Button asChild>
-              <Link to="/submit">
-                {data?.report.submitted ? <PencilLine aria-hidden /> : <Send aria-hidden />}
-                {data?.report.submitted ? 'Update Monthly Performance' : 'Submit Monthly Performance'}
-              </Link>
-            </Button>
-          )
-        }
+        title={`Hello, ${session?.name.split(' ')[0] ?? ''}`}
+        description={session?.team_name ? `${session.team_name} · ${session.user_id}` : session?.user_id}
+        actions={data && <PeriodSelect periods={data.periods} value={periodId} onChange={setPeriod} />}
       />
-      {saved && (
-        <Alert tone="success" className="mb-4">
-          Your report is saved and visible to your manager.
-        </Alert>
-      )}
-      {error && <Alert tone="error">{error.message}</Alert>}
-      {loading && !data && <ReportSkeleton />}
+      {error && <ErrorBox error={error} onRetry={reload} />}
+      {loading && !data && <Skeleton className="h-96" />}
       {data && (
-        <ReportView
-          report={data.report}
-          trend={data.trend}
-          emptyText={open ? `You haven't submitted your numbers for ${month} yet.` : `The ${month} period is closed.`}
-        />
+        <div className="space-y-6">
+          {data.view.state !== 'SUBMITTED' && (
+            <Alert tone="info">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span data-testid="not-submitted">
+                  {data.view.state === 'IN_PROGRESS' ? 'You started this month but have not submitted yet.' : 'You have not entered this month yet.'}
+                </span>
+                <Button asChild size="sm">
+                  <Link to="/submit">
+                    <Send /> {data.view.state === 'IN_PROGRESS' ? 'Continue' : 'Start now'}
+                  </Link>
+                </Button>
+              </div>
+            </Alert>
+          )}
+          <PersonReport data={data} />
+        </div>
       )}
     </>
   )

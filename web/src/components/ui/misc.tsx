@@ -42,3 +42,16 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
     </div>
   )
 }
+
+export function ErrorBox({ error, onRetry }: { error: { message: string }; onRetry?: () => void }) {
+  return (
+    <Alert tone="error">
+      {error.message}
+      {onRetry && (
+        <button className="ml-2 underline" onClick={onRetry}>
+          Retry
+        </button>
+      )}
+    </Alert>
+  )
+}

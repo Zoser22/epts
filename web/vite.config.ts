@@ -32,6 +32,7 @@ export default defineConfig(({ mode }) => {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
         '@core': fileURLToPath(new URL('../backend/src/core', import.meta.url)),
       '@backend': fileURLToPath(new URL('../backend', import.meta.url)),
+        '@config': fileURLToPath(new URL('../config', import.meta.url)),
       },
     },
     server: { port: 5173 },

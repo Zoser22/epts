@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils'
 import { BrandBackground } from '@/components/brand/BrandBackground'
 import { Logo } from './Logo'
 
+const ROLE_LABEL = { employee: 'Employee', dm: 'District Manager', manager: 'Manager' } as const
+
 export interface NavItem {
   to: string
   label: string
@@ -53,7 +55,7 @@ export function AppShell({ nav }: { nav: NavItem[] }) {
         <div className="border-t border-slate-200/70 p-3">
           <div className="px-3 pb-2">
             <div className="truncate text-sm font-medium text-slate-900">{session?.name}</div>
-            <div className="truncate text-xs text-slate-500">{session?.employee_id ?? 'Administrator'}</div>
+            <div className="truncate text-xs text-slate-500">{session ? ROLE_LABEL[session.role] + ' · ' + session.user_id : ''}</div>
           </div>
           <button onClick={signOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900">
             <LogOut className="size-4" aria-hidden />
@@ -75,7 +77,7 @@ export function AppShell({ nav }: { nav: NavItem[] }) {
 
       {IS_DEMO && (
         <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-800">
-          Demo with sample data and example KPIs. Changes are not saved and reset when you reload.
+          Demo with fictional people and sample data. Changes are not saved and reset when you reload.
         </div>
       )}
       <main className="mx-auto max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 md:pb-12 md:pt-8 lg:px-10">
@@ -85,14 +87,14 @@ export function AppShell({ nav }: { nav: NavItem[] }) {
       </main>
 
       {/* Mobile bottom navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Mobile">
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex overflow-x-auto border-t border-slate-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Mobile">
         {nav.map((n) => (
           <NavLink
             key={n.to}
             to={n.to}
             end={n.end}
             className={({ isActive }) =>
-              cn('flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium', isActive ? 'text-brand-600' : 'text-slate-500')
+              cn('flex min-w-[4.5rem] flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium', isActive ? 'text-brand-600' : 'text-slate-500')
             }
           >
             <n.icon className="size-5" aria-hidden />

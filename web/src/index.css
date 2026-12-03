@@ -64,3 +64,11 @@
 @media (prefers-reduced-transparency: reduce) {
   .brand-bg svg { display: none; }
 }
+
+/* Print / Save as PDF: hide navigation and decorative background */
+@media print {
+  aside, header, nav, .brand-bg, .no-print { display: none !important; }
+  body { background: #fff !important; }
+  .md\:pl-64 { padding-left: 0 !important; }
+  main { max-width: none !important; padding: 0 !important; }
+}

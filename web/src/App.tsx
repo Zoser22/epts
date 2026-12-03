@@ -1,4 +1,4 @@
-import { BarChart3, CalendarCog, GitCompareArrows, History, LayoutDashboard, Send, Target, Users } from 'lucide-react'
+import { BarChart3, FileText, GitCompareArrows, History, LayoutDashboard, ScrollText, Send, Settings, Target, Users, UsersRound, CalendarCog } from 'lucide-react'
 import { lazy } from 'react'
 import { createBrowserRouter, createHashRouter, Navigate, RouterProvider } from 'react-router'
 import { IS_DEMO } from '@/api/client'
@@ -8,29 +8,43 @@ import { AppShell, type NavItem } from '@/components/layout/AppShell'
 import { FullPageLoader } from '@/components/layout/FullPageLoader'
 import { LoginPage } from '@/pages/LoginPage'
 
-// Each role's screens load on demand, so employees never download the admin screens.
-const ComparePage = lazy(() => import('@/pages/admin/ComparePage').then((m) => ({ default: m.ComparePage })))
-const EmployeeDetailPage = lazy(() => import('@/pages/admin/EmployeeDetailPage').then((m) => ({ default: m.EmployeeDetailPage })))
-const EmployeesPage = lazy(() => import('@/pages/admin/EmployeesPage').then((m) => ({ default: m.EmployeesPage })))
-const KpisPage = lazy(() => import('@/pages/admin/KpisPage').then((m) => ({ default: m.KpisPage })))
-const OverviewPage = lazy(() => import('@/pages/admin/OverviewPage').then((m) => ({ default: m.OverviewPage })))
-const PeriodPage = lazy(() => import('@/pages/admin/PeriodPage').then((m) => ({ default: m.PeriodPage })))
-const DashboardPage = lazy(() => import('@/pages/employee/DashboardPage').then((m) => ({ default: m.DashboardPage })))
-const HistoryPage = lazy(() => import('@/pages/employee/HistoryPage').then((m) => ({ default: m.HistoryPage })))
-const SubmitPage = lazy(() => import('@/pages/employee/SubmitPage').then((m) => ({ default: m.SubmitPage })))
+// Each role's screens load on demand, so people never download screens they cannot use.
+const lazyPage = <T extends Record<string, React.ComponentType>>(load: () => Promise<T>, name: keyof T & string) => lazy(() => load().then((m) => ({ default: m[name] })))
+const DashboardPage = lazyPage(() => import('@/pages/employee/DashboardPage'), 'DashboardPage')
+const SubmitPage = lazyPage(() => import('@/pages/employee/SubmitPage'), 'SubmitPage')
+const HistoryPage = lazyPage(() => import('@/pages/employee/HistoryPage'), 'HistoryPage')
+const TeamPage = lazyPage(() => import('@/pages/team/TeamPage'), 'TeamPage')
+const PersonPage = lazyPage(() => import('@/pages/team/PersonPage'), 'PersonPage')
+const ComparePage = lazyPage(() => import('@/pages/team/ComparePage'), 'ComparePage')
+const ReportsPage = lazyPage(() => import('@/pages/team/ReportsPage'), 'ReportsPage')
+const OverviewPage = lazyPage(() => import('@/pages/manager/OverviewPage'), 'OverviewPage')
+const PeoplePage = lazyPage(() => import('@/pages/manager/PeoplePage'), 'PeoplePage')
+const TeamsPage = lazyPage(() => import('@/pages/manager/TeamsPage'), 'TeamsPage')
+const QuestionsPage = lazyPage(() => import('@/pages/manager/QuestionsPage'), 'QuestionsPage')
+const PeriodsPage = lazyPage(() => import('@/pages/manager/PeriodsPage'), 'PeriodsPage')
+const AuditPage = lazyPage(() => import('@/pages/manager/AuditPage'), 'AuditPage')
+const SettingsPage = lazyPage(() => import('@/pages/manager/SettingsPage'), 'SettingsPage')
 
 const employeeNav: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/submit', label: 'Submit', icon: Send },
+  { to: '/submit', label: 'Questions', icon: Send },
   { to: '/history', label: 'History', icon: History },
 ]
-
-const adminNav: NavItem[] = [
-  { to: '/admin', label: 'Overview', icon: BarChart3, end: true },
-  { to: '/admin/employees', label: 'Employees', icon: Users },
-  { to: '/admin/compare', label: 'Compare', icon: GitCompareArrows },
-  { to: '/admin/kpis', label: 'KPIs', icon: Target },
-  { to: '/admin/period', label: 'Period', icon: CalendarCog },
+const dmNav: NavItem[] = [
+  { to: '/team', label: 'My Team', icon: UsersRound, end: true },
+  { to: '/team/compare', label: 'Compare', icon: GitCompareArrows },
+  { to: '/team/reports', label: 'Reports', icon: FileText },
+]
+const managerNav: NavItem[] = [
+  { to: '/manager', label: 'Overview', icon: BarChart3, end: true },
+  { to: '/manager/people', label: 'People', icon: Users },
+  { to: '/manager/teams', label: 'Teams', icon: UsersRound },
+  { to: '/manager/compare', label: 'Compare', icon: GitCompareArrows },
+  { to: '/manager/reports', label: 'Reports', icon: FileText },
+  { to: '/manager/questions', label: 'Questions', icon: Target },
+  { to: '/manager/periods', label: 'Periods', icon: CalendarCog },
+  { to: '/manager/settings', label: 'Settings', icon: Settings },
+  { to: '/manager/audit', label: 'Audit', icon: ScrollText },
 ]
 
 function Home() {
@@ -44,33 +58,37 @@ const router = (IS_DEMO ? createHashRouter : createBrowserRouter)([
   { path: '/login', element: <LoginPage /> },
   { path: '/', element: <Home /> },
   {
-    element: <RequireRole role="employee" />,
-    children: [
-      {
-        element: <AppShell nav={employeeNav} />,
-        children: [
-          { path: '/dashboard', element: <DashboardPage /> },
-          { path: '/submit', element: <SubmitPage /> },
-          { path: '/history', element: <HistoryPage /> },
-        ],
-      },
-    ],
+    element: <RequireRole roles={['employee']} />,
+    children: [{ element: <AppShell nav={employeeNav} />, children: [
+      { path: '/dashboard', element: <DashboardPage /> },
+      { path: '/submit', element: <SubmitPage /> },
+      { path: '/history', element: <HistoryPage /> },
+    ] }],
   },
   {
-    element: <RequireRole role="admin" />,
-    children: [
-      {
-        element: <AppShell nav={adminNav} />,
-        children: [
-          { path: '/admin', element: <OverviewPage /> },
-          { path: '/admin/employees', element: <EmployeesPage /> },
-          { path: '/admin/employees/:id', element: <EmployeeDetailPage /> },
-          { path: '/admin/compare', element: <ComparePage /> },
-          { path: '/admin/kpis', element: <KpisPage /> },
-          { path: '/admin/period', element: <PeriodPage /> },
-        ],
-      },
-    ],
+    element: <RequireRole roles={['dm']} />,
+    children: [{ element: <AppShell nav={dmNav} />, children: [
+      { path: '/team', element: <TeamPage /> },
+      { path: '/team/person/:id', element: <PersonPage /> },
+      { path: '/team/compare', element: <ComparePage /> },
+      { path: '/team/reports', element: <ReportsPage /> },
+    ] }],
+  },
+  {
+    element: <RequireRole roles={['manager']} />,
+    children: [{ element: <AppShell nav={managerNav} />, children: [
+      { path: '/manager', element: <OverviewPage /> },
+      { path: '/manager/team/:teamId', element: <TeamPage /> },
+      { path: '/manager/person/:id', element: <PersonPage /> },
+      { path: '/manager/people', element: <PeoplePage /> },
+      { path: '/manager/teams', element: <TeamsPage /> },
+      { path: '/manager/compare', element: <ComparePage /> },
+      { path: '/manager/reports', element: <ReportsPage /> },
+      { path: '/manager/questions', element: <QuestionsPage /> },
+      { path: '/manager/periods', element: <PeriodsPage /> },
+      { path: '/manager/settings', element: <SettingsPage /> },
+      { path: '/manager/audit', element: <AuditPage /> },
+    ] }],
   },
   { path: '*', element: <Home /> },
 ])

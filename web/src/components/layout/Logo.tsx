@@ -1,5 +1,5 @@
 import mark from '@/assets/zoser-mark.webp'
-import { BRAND } from '@/config/branding'
+import { BRAND } from '@config/branding'
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
