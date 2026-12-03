@@ -1,8 +1,7 @@
 import { fail } from './errors';
-import type { MonthRef } from './types';
 
 export const LIMITS = {
-  maxBodyBytes: 20_000,
+  maxBodyBytes: 30_000,
   maxActual: 1_000_000,
   maxTarget: 1_000_000,
   minYear: 2020,
@@ -14,7 +13,8 @@ export const LIMITS = {
   codeMax: 32,
 } as const;
 
-export const EMPLOYEE_ID_RE = /^[A-Z0-9][A-Z0-9_-]{1,19}$/;
+export const USER_ID_RE = /^[A-Z0-9][A-Z0-9_-]{1,19}$/;
+export const PERIOD_RE = /^20\d\d-(0[1-9]|1[0-2])$/;
 
 export type Obj = Record<string, unknown>;
 
@@ -59,24 +59,22 @@ export function oneOf<T extends string>(o: Obj, field: string, values: readonly 
   return v as T;
 }
 
-export function monthRef(o: Obj): MonthRef {
-  return { month: int(o, 'month', 1, 12), year: int(o, 'year', LIMITS.minYear, LIMITS.maxYear) };
-}
-
-export function normalizeEmployeeId(raw: string): string {
-  return raw.trim().toUpperCase();
-}
-
-export function employeeId(o: Obj, field = 'employeeId'): string {
-  const id = normalizeEmployeeId(str(o, field, { max: 20 }));
-  if (!EMPLOYEE_ID_RE.test(id)) fail('VALIDATION', 'Employee ID may use letters, digits, - and _ (2 to 20 characters)', { [field]: 'Invalid ID' });
-  return id;
-}
-
 /**
  * Neutralise text that a spreadsheet would treat as a formula.
  * Used when writing user-supplied text to Sheets and to CSV exports.
  */
 export function neutralizeFormula(s: string): string {
   return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+}
+
+export function periodId(o: Obj, field = 'periodId'): string {
+  const v = str(o, field, { max: 7 });
+  if (!PERIOD_RE.test(v)) fail('VALIDATION', `${field} must look like 2026-11`, { [field]: 'Invalid month' });
+  return v;
+}
+
+export function userId(o: Obj, field = 'userId'): string {
+  const id = str(o, field, { max: 20 }).toUpperCase();
+  if (!USER_ID_RE.test(id)) fail('VALIDATION', 'Invalid ID', { [field]: 'Invalid ID' });
+  return id;
 }

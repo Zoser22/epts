@@ -29,11 +29,7 @@ export function gasPlatform(): Platform {
     secrets: (): Secrets => {
       const pepper = props.getProperty('PEPPER');
       if (!pepper) throw new Error('PEPPER is not set. Run setupSpreadsheet() once.');
-      return {
-        pepper,
-        adminUsername: props.getProperty('ADMIN_USERNAME') || '',
-        adminPasswordHash: props.getProperty('ADMIN_PASSWORD_HASH') || '',
-      };
+      return { pepper };
     },
     withLock: <T,>(fn: () => T): T => {
       const lock = LockService.getScriptLock();

@@ -1,60 +1,32 @@
-import type { Cache, Store } from '../core/ports';
-import type { EmployeeRecord, Kpi, PerformanceRecord, Settings } from '../core/types';
+import { KEYS, type Cache, type Store } from '../core/ports';
+import { TABLES } from '../core/schema';
+import type { TableName, TableRows } from '../core/types';
 
-export interface MemoryData {
-  employees: EmployeeRecord[];
-  kpis: Kpi[];
-  performance: PerformanceRecord[];
-  settings: Settings;
-}
+export type MemoryData = { [T in TableName]: TableRows[T][] };
 
-/** In-memory Store used by unit tests and the local mock API. Returns copies, like reading a sheet would. */
+export const emptyData = (): MemoryData => Object.fromEntries(TABLES.map((t) => [t, []])) as unknown as MemoryData;
+
+/** In-memory Store used by unit tests, the local mock API and the browser demo. Returns copies, like reading a sheet would. */
 export class MemoryStore implements Store {
   data: MemoryData;
-  constructor(data: MemoryData) {
-    this.data = structuredClone(data);
+  constructor(data: Partial<MemoryData> = {}) {
+    this.data = { ...emptyData(), ...structuredClone(data) } as MemoryData;
   }
-  listEmployees() {
-    return structuredClone(this.data.employees);
+  list<T extends TableName>(table: T): TableRows[T][] {
+    return structuredClone(this.data[table]) as TableRows[T][];
   }
-  getEmployee(id: string) {
-    const e = this.data.employees.find((x) => x.employee_id === id);
-    return e ? { ...e } : null;
-  }
-  saveEmployee(r: EmployeeRecord) {
-    const i = this.data.employees.findIndex((x) => x.employee_id === r.employee_id);
-    if (i >= 0) this.data.employees[i] = { ...r };
-    else this.data.employees.push({ ...r });
-  }
-  listKpis() {
-    return structuredClone(this.data.kpis);
-  }
-  saveKpi(k: Kpi) {
-    const i = this.data.kpis.findIndex((x) => x.kpi_id === k.kpi_id);
-    if (i >= 0) this.data.kpis[i] = { ...k };
-    else this.data.kpis.push({ ...k });
-  }
-  listPerformance(f?: { employee_id?: string; month?: { month: number; year: number } }) {
-    return structuredClone(
-      this.data.performance.filter(
-        (r) =>
-          (!f?.employee_id || r.employee_id === f.employee_id) &&
-          (!f?.month || (r.reporting_month === f.month.month && r.reporting_year === f.month.year)),
-      ),
-    );
-  }
-  upsertPerformance(rows: PerformanceRecord[]) {
+  upsert<T extends TableName>(table: T, rows: TableRows[T][]): void {
+    const key = KEYS[table] as keyof TableRows[T] | null;
+    if (!key) return this.append(table, rows);
+    const list = this.data[table] as TableRows[T][];
     for (const r of rows) {
-      const i = this.data.performance.findIndex((x) => x.report_id === r.report_id);
-      if (i >= 0) this.data.performance[i] = { ...r };
-      else this.data.performance.push({ ...r });
+      const i = list.findIndex((x) => x[key] === r[key]);
+      if (i >= 0) list[i] = { ...r };
+      else list.push({ ...r });
     }
   }
-  getSettings() {
-    return { ...this.data.settings };
-  }
-  saveSettings(s: Settings) {
-    this.data.settings = { ...s };
+  append<T extends TableName>(table: T, rows: TableRows[T][]): void {
+    (this.data[table] as TableRows[T][]).push(...structuredClone(rows));
   }
 }
 

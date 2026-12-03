@@ -1,34 +1,40 @@
 import { fail } from './errors';
 import type { Ctx, Platform } from './ports';
-import type { Role } from './types';
+import type { Role, UserRecord } from './types';
 
 export const SESSION_TTL_SECONDS = 6 * 60 * 60; // CacheService maximum
 export const RATE = {
   loginFailuresPerId: 5,
   loginWindowSeconds: 15 * 60,
-  lockSeconds: 15 * 60,
+  lockSeconds: 60 * 60,
+  /** Wrong passwords inside the 6 hours CacheService can remember before the account is locked until a Manager unlocks it. */
+  hardLockFailures: 10,
   globalFailuresPerMinute: 60,
   requestsPerSessionPerMinute: 120,
 } as const;
 
-// Unambiguous alphabet: no 0/O, 1/I/L.
-const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-
-/** Generates an access code like K7MQ-4TRX. */
-export function generateAccessCode(p: Platform): string {
-  const hex = p.randomHex(16);
-  let out = '';
-  for (let i = 0; i < 8; i++) {
-    const byte = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-    // 248 is the largest multiple of 31 below 256; reject above it to avoid bias.
-    if (byte >= 248) return generateAccessCode(p);
-    out += CODE_ALPHABET[byte % CODE_ALPHABET.length];
-  }
-  return `${out.slice(0, 4)}-${out.slice(4)}`;
-}
-
 /** Normalises what a person types: case, spaces and the dash don't matter. */
 export const normalizeCode = (code: string): string => code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+/** The part of a user ID before the dash: EMP, DM or MGR. */
+export const idPrefix = (userId: string): string => userId.split('-')[0];
+
+/** A password looks like its owner's ID with 3 digits of their own: EMP-261. */
+export const passwordFor = (userId: string, digits: string): string => `${idPrefix(userId)}-${digits}`;
+
+const trivial = (d: string) => /^(\d)\1\1$/.test(d) || '0123456789'.includes(d) || '9876543210'.includes(d) || d.endsWith('00');
+
+/** Picks 3 digits that no other user already uses (checked against every stored hash). */
+export function freeDigits(ctx: Ctx, users: UserRecord[], taken: Set<string> = new Set()): string {
+  for (let i = 0; i < 500; i++) {
+    const n = parseInt(ctx.platform.randomHex(4), 16) % 900;
+    const d = String(100 + n);
+    if (trivial(d) || taken.has(d)) continue;
+    if (users.some((u) => verifySecret(ctx.platform, normalizeCode(passwordFor(u.user_id, d)), u.code_hash))) continue;
+    return d;
+  }
+  throw new Error('No free 3-digit password left');
+}
 
 function derive(p: Platform, secret: string, salt: string, pepper: string, iterations: number): string {
   let h = p.sha256Hex(`${salt}:${secret}:${pepper}`);
@@ -60,7 +66,7 @@ export function constantTimeEqual(a: string, b: string): boolean {
 
 export interface Session {
   role: Role;
-  employee_id: string | null;
+  user_id: string;
   name: string;
   /** sha256 of the token; used as the cache key and the rate-limit key. */
   key: string;

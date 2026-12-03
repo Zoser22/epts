@@ -13,7 +13,7 @@ export function createNodePlatform(opts: { hashIterations?: number; start?: Date
   let offset = 0;
   const base = opts.start ? opts.start.getTime() - Date.now() : 0;
   const clock = () => Date.now() + base + offset;
-  let secrets: Secrets = { pepper: 'test-pepper', adminUsername: 'admin', adminPasswordHash: '' };
+  let secrets: Secrets = { pepper: 'test-pepper' };
   return {
     now: () => new Date(clock()),
     randomHex: (n) => randomBytes(n).toString('hex'),

@@ -8,18 +8,16 @@
  */
 import { createServer } from 'node:http';
 import { handleRequest } from '../src/core/api';
-import { hashSecret } from '../src/core/auth';
 import { MemoryStore } from '../src/infra/memoryStore';
 import { createNodePlatform } from './nodePlatform';
-import { DEMO, buildSeed } from './seed';
+import { DEMO_NOW, buildSeed } from './seed';
 
 const PORT = Number(process.env.MOCK_PORT || 8787);
 
-const platform = createNodePlatform({ hashIterations: 200 });
-// Set the pepper first, then hash the admin password with it.
-platform.setSecrets({ pepper: 'mock-pepper', adminUsername: DEMO.admin.username, adminPasswordHash: '' });
-platform.setSecrets({ pepper: 'mock-pepper', adminUsername: DEMO.admin.username, adminPasswordHash: hashSecret(platform, DEMO.admin.password) });
-const seed = buildSeed(platform);
+// A fixed clock keeps the demo in the same month (3 Dec 2026, so November is being evaluated).
+const platform = createNodePlatform({ hashIterations: 200, start: DEMO_NOW });
+platform.setSecrets({ pepper: 'mock-pepper' });
+const seed = buildSeed(platform, { firstPeriod: '2026-06' });
 let store = new MemoryStore(seed);
 
 const server = createServer((req, res) => {

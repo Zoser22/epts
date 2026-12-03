@@ -15,7 +15,7 @@ await build({
       'function doPost(e) { return EPTS.doPost(e); }',
       'function doGet(e) { return EPTS.doGet(e); }',
       'function setupSpreadsheet() { return EPTS.setupSpreadsheet(); }',
-      'function setupAdmin() { return EPTS.setupAdmin(); }',
+      'function setupUsers() { return EPTS.setupUsers(); }',
     ].join('\n'),
   },
 });
