@@ -1,10 +1,9 @@
 /// <reference types="google-apps-script" />
 import type { Platform, Secrets } from '../core/ports';
+import { sha256Hex } from './sha256';
 
-/** Hash iterations for new hashes. Apps Script is slow at hashing; 2,000 keeps a login near 1 second. */
+/** Hash iterations for new hashes. Pure-JS hashing is fast, so this stays cheap. */
 export const GAS_HASH_ITERATIONS = 2000;
-
-const toHex = (bytes: number[]): string => bytes.map((b) => ((b + 256) % 256).toString(16).padStart(2, '0')).join('');
 
 export function gasPlatform(): Platform {
   const props = PropertiesService.getScriptProperties();
@@ -20,7 +19,7 @@ export function gasPlatform(): Platform {
       }
       return hex.slice(0, n * 2);
     },
-    sha256Hex: (s) => toHex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)),
+    sha256Hex,
     cache: {
       get: (k) => CacheService.getScriptCache().get(k),
       put: (k, v, ttl) => CacheService.getScriptCache().put(k, v, Math.min(ttl, 21600)),
