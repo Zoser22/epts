@@ -24,12 +24,36 @@ export class SheetsStore implements Store {
   private cache = new Map<TableName, Table>();
   constructor(private ss: GoogleAppsScript.Spreadsheet.Spreadsheet) {}
 
+  /** Small tables that rarely change are also kept in CacheService so most requests skip the slow sheet read. Any write clears them. */
+  private static readonly SHARED: TableName[] = ['Users', 'Teams', 'Questions', 'Settings', 'Periods'];
+  private shared = (name: TableName) => `tbl:${name}`;
+
   private table(name: TableName): Table {
     const hit = this.cache.get(name);
     if (hit) return hit;
     const sheet = this.ss.getSheetByName(name);
     if (!sheet) throw new Error(`Missing sheet "${name}". Run setupSpreadsheet() once.`);
-    const values = sheet.getDataRange().getValues();
+    let values: unknown[][] | null = null;
+    const useShared = SheetsStore.SHARED.includes(name);
+    if (useShared) {
+      try {
+        const c = CacheService.getScriptCache().get(this.shared(name));
+        if (c) values = JSON.parse(c);
+      } catch {
+        values = null;
+      }
+    }
+    if (!values) {
+      values = sheet.getDataRange().getValues();
+      if (useShared) {
+        try {
+          const j = JSON.stringify(values);
+          if (j.length < 90000) CacheService.getScriptCache().put(this.shared(name), j, 600);
+        } catch {
+          /* cache is optional */
+        }
+      }
+    }
     const header = (values[0] || []).map((h) => String(h).trim());
     for (const col of SCHEMA[name].cols) if (!header.includes(col)) throw new Error(`Sheet "${name}" is missing column "${col}"`);
     const numeric = new Set(SCHEMA[name].numeric);
@@ -60,8 +84,13 @@ export class SheetsStore implements Store {
     return this.table(name).rows.map((r) => Object.fromEntries(cols.map((c) => [c, numeric.has(c) ? Number(r[c]) || 0 : String(r[c] ?? '')]))) as unknown as TableRows[T][];
   }
 
+  private bust(name: TableName): void {
+    if (SheetsStore.SHARED.includes(name)) CacheService.getScriptCache().remove(this.shared(name));
+  }
+
   /** Update rows in place and append new ones, each in as few writes as possible. */
   upsert<T extends TableName>(name: T, items: TableRows[T][]): void {
+    this.bust(name);
     const key = KEYS[name];
     if (!key) return this.append(name, items);
     if (!items.length) return;
@@ -91,6 +120,7 @@ export class SheetsStore implements Store {
 
   append<T extends TableName>(name: T, items: TableRows[T][]): void {
     if (!items.length) return;
+    this.bust(name);
     const t = this.table(name);
     const rows = items as unknown as Row[];
     t.sheet.getRange(t.rows.length + 2, 1, rows.length, t.header.length).setValues(rows.map((r) => this.toValues(t, r)));

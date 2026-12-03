@@ -40,7 +40,28 @@ export interface Data {
 
 export function loadData(ctx: Ctx): Data {
   const s = ctx.store;
-  return { users: s.list('Users'), teams: s.list('Teams'), questions: s.list('Questions'), submissions: s.list('Submissions'), answers: s.list('Answers'), settings: loadSettings(s) };
+  // Tables are read on first use, so a request that never touches Answers never reads that sheet.
+  const memo = <T,>(f: () => T) => {
+    let v: T | undefined;
+    const get = () => (v === undefined ? (v = f()) : v);
+    return Object.assign(get, { set: (x: T) => { v = x; } });
+  };
+  const users = memo(() => s.list('Users')), teams = memo(() => s.list('Teams')), questions = memo(() => s.list('Questions'));
+  const submissions = memo(() => s.list('Submissions')), answers = memo(() => s.list('Answers')), settings = memo(() => loadSettings(s));
+  return {
+    get users() { return users(); },
+    set users(v) { users.set(v); },
+    get teams() { return teams(); },
+    set teams(v) { teams.set(v); },
+    get questions() { return questions(); },
+    set questions(v) { questions.set(v); },
+    get submissions() { return submissions(); },
+    set submissions(v) { submissions.set(v); },
+    get answers() { return answers(); },
+    set answers(v) { answers.set(v); },
+    get settings() { return settings(); },
+    set settings(v) { settings.set(v); },
+  };
 }
 
 export const subId = (userId: string, periodId: string) => `${userId}|${periodId}`;
