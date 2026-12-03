@@ -4,18 +4,23 @@
 @theme {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --color-navy-50: #f1f5fa;
-  --color-navy-100: #e1e9f3;
-  --color-navy-200: #c3d3e6;
-  --color-navy-300: #94b0d1;
-  --color-navy-400: #5f86b5;
-  --color-navy-500: #3b6497;
-  --color-navy-600: #2a4d7b;
-  --color-navy-700: #1e3a5f;
-  --color-navy-800: #172d4a;
-  --color-navy-900: #0f1f35;
+  /* ZOSER Pharma brand: orange from the logo mark, amber accent, charcoal text */
+  --color-brand-50: #fff5ef;
+  --color-brand-100: #ffe7d9;
+  --color-brand-200: #fdcbb0;
+  --color-brand-300: #f9a57c;
+  --color-brand-400: #f07a48;
+  --color-brand-500: #dc571e;
+  --color-brand-600: #c14a17;
+  --color-brand-700: #9f3b14;
+  --color-brand-800: #7f3115;
+  --color-brand-900: #5c2410;
 
-  --color-primary: #1e3a5f;
+  --color-amber-brand: #f7a31c;
+  --color-ink: #1c1c1e;
+  --color-ink-muted: #58595b;
+
+  --color-primary: #c14a17;
   --color-primary-foreground: #ffffff;
   --color-success: #16a34a;
   --color-warning: #d97706;
@@ -29,13 +34,33 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
-    @apply bg-slate-50 text-slate-900;
+    @apply bg-[#fbf8f6] text-slate-900;
     font-feature-settings: 'cv11', 'ss01';
   }
   .tabular {
     font-variant-numeric: tabular-nums;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-navy-500;
+    @apply outline-2 outline-offset-2 outline-brand-500;
   }
+}
+
+/* Soft brand background: faint gradients plus outlined triangles echoing the logo. */
+.brand-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(60rem 40rem at 100% -10%, rgb(247 163 28 / 0.16), transparent 60%),
+    radial-gradient(50rem 36rem at -10% 110%, rgb(220 87 30 / 0.12), transparent 60%),
+    linear-gradient(180deg, #fffaf6 0%, #fbf8f6 100%);
+}
+.brand-bg svg {
+  position: absolute;
+  opacity: 0.07;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .brand-bg svg { display: none; }
 }

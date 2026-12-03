@@ -1,7 +1,7 @@
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { pct } from '@/lib/format'
 import { TooltipBox } from './ChartTooltip'
-import { AXIS, GRID, NAVY, pctDomain, pctTicks } from './theme'
+import { AXIS, GRID, BRAND, pctDomain, pctTicks } from './theme'
 
 export interface TrendDatum {
   label: string
@@ -25,12 +25,12 @@ export function TrendChart({ data, height = 220, name = 'Overall achievement' }:
               active && payload?.length ? (
                 <TooltipBox
                   title={(payload[0].payload as TrendDatum).label}
-                  rows={[{ label: name, value: pct(payload[0].value as number | null), color: NAVY }, ...((payload[0].payload as TrendDatum).note ? [{ label: (payload[0].payload as TrendDatum).note!, value: '' }] : [])]}
+                  rows={[{ label: name, value: pct(payload[0].value as number | null), color: BRAND }, ...((payload[0].payload as TrendDatum).note ? [{ label: (payload[0].payload as TrendDatum).note!, value: '' }] : [])]}
                 />
               ) : null
             }
           />
-          <Line type="monotone" dataKey="value" stroke={NAVY} strokeWidth={2} dot={{ r: 4, fill: NAVY, stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />
+          <Line type="monotone" dataKey="value" stroke={BRAND} strokeWidth={2} dot={{ r: 4, fill: BRAND, stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>

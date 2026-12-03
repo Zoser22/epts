@@ -9,7 +9,7 @@ export function Skeleton({ className, ...props }: ComponentProps<'div'>) {
 const alertStyles = {
   error: { cls: 'border-red-200 bg-red-50 text-red-800', Icon: AlertCircle },
   success: { cls: 'border-green-200 bg-green-50 text-green-800', Icon: CheckCircle2 },
-  info: { cls: 'border-navy-100 bg-navy-50 text-navy-800', Icon: Info },
+  info: { cls: 'border-brand-100 bg-brand-50 text-brand-800', Icon: Info },
 }
 
 export function Alert({ tone = 'info', children, className }: { tone?: keyof typeof alertStyles; children: ReactNode; className?: string }) {

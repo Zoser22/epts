@@ -7,7 +7,7 @@ export function StatCard({ label, value, icon: Icon, hint, testId }: { label: st
     <Card className="p-5" data-testid={testId}>
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-500">{label}</p>
-        <span className="grid size-8 place-items-center rounded-lg bg-navy-50 text-navy-700">
+        <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-amber-brand text-white shadow-sm shadow-brand-500/20">
           <Icon className="size-4" aria-hidden />
         </span>
       </div>

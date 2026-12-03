@@ -71,7 +71,7 @@ export function ComparePage() {
                       aria-pressed={on}
                       onClick={() => toggle(e.employee_id)}
                       disabled={!on && picked.length >= 5}
-                      className={cn('rounded-full border px-3 py-1 text-sm disabled:opacity-40', on ? 'border-navy-600 bg-navy-50 text-navy-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50')}
+                      className={cn('rounded-full border px-3 py-1 text-sm disabled:opacity-40', on ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50')}
                     >
                       {e.employee_name}
                     </button>

@@ -1,7 +1,7 @@
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { num, pct } from '@/lib/format'
 import { TooltipBox } from './ChartTooltip'
-import { AXIS, GRID, NAVY, pctDomain, pctTicks } from './theme'
+import { AXIS, GRID, BRAND, pctDomain, pctTicks } from './theme'
 
 export interface KpiBarDatum {
   name: string
@@ -34,7 +34,7 @@ export function KpiBarChart({ data }: { data: KpiBarDatum[] }) {
                 <TooltipBox
                   title={d.name}
                   rows={[
-                    { label: 'Achievement', value: pct(d.achievement), color: NAVY },
+                    { label: 'Achievement', value: pct(d.achievement), color: BRAND },
                     { label: 'Actual', value: num(d.actual) },
                     { label: 'Target', value: num(d.target) },
                   ]}
@@ -42,7 +42,7 @@ export function KpiBarChart({ data }: { data: KpiBarDatum[] }) {
               )
             }}
           />
-          <Bar dataKey="achievement" fill={NAVY} radius={[0, 4, 4, 0]} maxBarSize={22} isAnimationActive={false} />
+          <Bar dataKey="achievement" fill={BRAND} radius={[0, 4, 4, 0]} maxBarSize={22} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>

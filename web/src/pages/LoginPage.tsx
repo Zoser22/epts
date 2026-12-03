@@ -4,7 +4,9 @@ import { ShieldCheck, UserRound } from 'lucide-react'
 import { ApiError, IS_DEMO } from '@/api/client'
 import { useAuth } from '@/auth/AuthProvider'
 import { homeFor } from '@/auth/RequireRole'
-import { Logo } from '@/components/layout/Logo'
+import logo from '@/assets/zoser-logo.webp'
+import { BrandBackground } from '@/components/brand/BrandBackground'
+import { BRAND } from '@/config/branding'
 import { Button } from '@/components/ui/button'
 import { Input, Label } from '@/components/ui/input'
 import { Alert } from '@/components/ui/misc'
@@ -47,16 +49,19 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center bg-gradient-to-b from-navy-50 to-slate-50 px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 flex justify-center">
-          <Logo />
+    <div className="grid min-h-screen place-items-center px-4 py-10 sm:py-16">
+      <BrandBackground />
+      <div className="w-full max-w-sm sm:max-w-md">
+        <div className="mb-6 flex justify-center sm:mb-8">
+          <img src={logo} alt={BRAND.company} className="h-auto w-52 sm:w-64" width={520} height={359} />
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <h1 className="text-xl font-semibold text-slate-900">Sign in</h1>
-          <p className="mt-1 text-sm text-slate-500">{mode === 'employee' ? 'Use the Employee ID and access code from your manager.' : 'Administrator access.'}</p>
+        <div className="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-[0_20px_50px_-20px_rgb(220_87_30/0.25)] backdrop-blur sm:p-8">
+          <div className="mb-1 h-1 w-12 rounded-full bg-gradient-to-r from-brand-500 to-amber-brand" aria-hidden />
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-ink">{BRAND.loginWelcome}</h1>
+          <p className="mt-1 text-sm font-medium text-brand-700">{BRAND.siteTitle}</p>
+          <p className="mt-3 text-sm text-slate-500">{mode === 'employee' ? 'Use the Employee ID and access code from your manager.' : 'Administrator access.'}</p>
 
-          <div className="mt-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm" role="tablist" aria-label="Account type">
+          <div className="mt-6 grid grid-cols-2 rounded-xl bg-brand-50 p-1 text-sm" role="tablist" aria-label="Account type">
             {(['employee', 'admin'] as const).map((m) => (
               <button
                 key={m}
@@ -64,7 +69,7 @@ export function LoginPage() {
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => switchMode(m)}
-                className={cn('flex items-center justify-center gap-1.5 rounded-md py-1.5 font-medium', mode === m ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500')}
+                className={cn('flex items-center justify-center gap-1.5 rounded-lg py-2 font-medium transition-colors', mode === m ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-700')}
               >
                 {m === 'employee' ? <UserRound className="size-4" aria-hidden /> : <ShieldCheck className="size-4" aria-hidden />}
                 {m === 'employee' ? 'Employee' : 'Admin'}
@@ -88,9 +93,9 @@ export function LoginPage() {
           </form>
         </div>
         {IS_DEMO && (
-          <div className="mt-4 rounded-xl border border-navy-100 bg-navy-50 p-4 text-sm text-navy-800" data-testid="demo-accounts">
+          <div className="mt-4 rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-brand-800" data-testid="demo-accounts">
             <p className="font-semibold">Demo mode: sample data, example KPIs</p>
-            <p className="mt-1 text-xs text-navy-700">Nothing is saved; reloading the page resets everything. Click an account to fill it in.</p>
+            <p className="mt-1 text-xs text-brand-700">Nothing is saved; reloading the page resets everything. Click an account to fill it in.</p>
             <div className="mt-3 grid gap-2">
               {[
                 { label: 'Admin', sub: 'admin', mode: 'admin' as const, id: 'admin', secret: 'EptsDemo!2026' },
@@ -100,7 +105,7 @@ export function LoginPage() {
                 <button
                   key={a.id}
                   type="button"
-                  className="flex items-center justify-between rounded-lg border border-navy-100 bg-white px-3 py-2 text-left hover:border-navy-300"
+                  className="flex flex-col items-start gap-0.5 rounded-xl border border-brand-100 bg-white px-3 py-2 text-left hover:border-brand-300 sm:flex-row sm:items-center sm:justify-between"
                   onClick={() => {
                     switchMode(a.mode)
                     setId(a.id)

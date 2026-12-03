@@ -4,16 +4,16 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-navy-800',
+        default: 'bg-gradient-to-r from-brand-600 to-brand-700 text-primary-foreground shadow-sm shadow-brand-600/25 hover:from-brand-700 hover:to-brand-800',
         outline: 'border border-slate-200 bg-white text-slate-900 hover:bg-slate-50',
         ghost: 'text-slate-700 hover:bg-slate-100',
-        subtle: 'bg-navy-50 text-navy-700 hover:bg-navy-100',
+        subtle: 'bg-brand-50 text-brand-700 hover:bg-brand-100',
         destructive: 'bg-danger text-white hover:bg-red-700',
-        link: 'text-navy-600 underline-offset-4 hover:underline px-0',
+        link: 'text-brand-600 underline-offset-4 hover:underline px-0',
       },
       size: {
         default: 'h-10 px-4',

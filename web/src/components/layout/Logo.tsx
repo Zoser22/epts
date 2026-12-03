@@ -1,14 +1,16 @@
+import mark from '@/assets/zoser-mark.webp'
+import { BRAND } from '@/config/branding'
+
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden>
-        <rect width="32" height="32" rx="8" fill="#1E3A5F" />
-        <path d="M8 22l5-6 4 3 7-9" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <img src={mark} alt="" className="h-8 w-auto shrink-0" width={43} height={32} />
       {!compact && (
         <div className="leading-tight">
-          <div className="text-sm font-semibold text-slate-900">EPTS</div>
-          <div className="text-[11px] text-slate-500">Performance Tracking</div>
+          <div className="text-sm font-bold tracking-tight text-ink">
+            ZOSER <span className="text-brand-600">Pharma</span>
+          </div>
+          <div className="text-[11px] text-ink-muted">{BRAND.productName}</div>
         </div>
       )}
     </div>
