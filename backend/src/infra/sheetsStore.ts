@@ -25,7 +25,7 @@ export class SheetsStore implements Store {
   constructor(private ss: GoogleAppsScript.Spreadsheet.Spreadsheet) {}
 
   /** Small tables that rarely change are also kept in CacheService so most requests skip the slow sheet read. Any write clears them. */
-  private static readonly SHARED: TableName[] = ['Users', 'Teams', 'Questions', 'Settings', 'Periods'];
+  private static readonly SHARED: TableName[] = ['Users', 'Teams', 'Questions', 'Settings', 'Periods', 'Submissions', 'Answers', 'Notes'];
   private shared = (name: TableName) => `tbl:${name}`;
 
   private table(name: TableName): Table {
@@ -48,7 +48,7 @@ export class SheetsStore implements Store {
       if (useShared) {
         try {
           const j = JSON.stringify(values);
-          if (j.length < 90000) CacheService.getScriptCache().put(this.shared(name), j, 600);
+          if (j.length < 95000) CacheService.getScriptCache().put(this.shared(name), j, 600);
         } catch {
           /* cache is optional */
         }
@@ -91,6 +91,14 @@ export class SheetsStore implements Store {
   /** Update rows in place and append new ones, each in as few writes as possible. */
   upsert<T extends TableName>(name: T, items: TableRows[T][]): void {
     this.bust(name);
+    try {
+      this.upsertNow(name, items);
+    } finally {
+      this.bust(name); // again after the write, so a reader that cached the old rows meanwhile cannot keep them
+    }
+  }
+
+  private upsertNow<T extends TableName>(name: T, items: TableRows[T][]): void {
     const key = KEYS[name];
     if (!key) return this.append(name, items);
     if (!items.length) return;
@@ -125,5 +133,6 @@ export class SheetsStore implements Store {
     const rows = items as unknown as Row[];
     t.sheet.getRange(t.rows.length + 2, 1, rows.length, t.header.length).setValues(rows.map((r) => this.toValues(t, r)));
     t.rows.push(...rows.map((r) => ({ ...r })));
+    this.bust(name);
   }
 }
